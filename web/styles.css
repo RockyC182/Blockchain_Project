@@ -1,0 +1,48 @@
+/*
+ * traceledger/web/styles.css
+ * ==========================
+ * Element: L6.2 - design system and layout
+ *
+ * DESIGN TOKENS (define once in :root)
+ * ------------------------------------
+ *   --bg: #0f1419;  --surface: #171d24;  --border: #26303a;
+ *   --text: #e6edf3; --muted: #8b98a5;
+ *   --ok: #2ea043;   --warn: #d29922;    --danger: #f85149;  --info: #388bfd;
+ *   --space-1..6: 4px 8px 12px 16px 24px 32px;
+ *   --radius: 10px;  --font: ui-sans-serif, system-ui, -apple-system, sans-serif;
+ *   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+ *
+ * LAYOUT
+ * ------
+ *   .app        CSS grid: header / nav / main / aside
+ *   .kpi-grid   repeat(auto-fit, minmax(180px, 1fr))
+ *   .passport   two columns on >= 1100px, stacked below
+ *   .timeline   vertical line with event dots
+ *   .chart      SVG, 100% width, 220px height
+ *
+ * STATUS COLOURS (must pair with text labels)
+ * -------------------------------------------
+ *   .status--created      info
+ *   .status--in_transit   info
+ *   .status--delivered    ok
+ *   .status--quarantined  warn
+ *   .status--recalled     danger
+ *
+ * COMPONENTS TO STYLE
+ * -------------------
+ *   topbar, nav tabs, KPI card, badge/pill, table (sticky header),
+ *   timeline item, temperature chart (band + line + excursion area),
+ *   check list (spinner/tick/cross), proof drawer, toast, skeleton loader,
+ *   empty state, error banner, tamper panel.
+ *
+ * RULES
+ * -----
+ *   * contrast >= 4.5:1 for body text, 3:1 for large text
+ *   * focus-visible ring on every interactive element, 2px, offset 2px
+ *   * no colour-only meaning: pair with an icon or a word
+ *   * prefers-reduced-motion: disable transitions and the stepper animation
+ *   * print stylesheet for the certificate page (white background, no nav)
+ *   * avoid layout shift: reserve height for the chart and the feed
+ *
+ * Keep this file under ~500 lines; if it grows, split tokens.css and views.css.
+ */
