@@ -1,0 +1,113 @@
+{
+  "id": "coldchain-pharma-v1",
+  "version": 3,
+  "applies_to": {
+    "gtin_prefix": "VAC-"
+  },
+  "params": {
+    "low_mc": 2000,
+    "high_mc": 8000,
+    "excursion_quarantine_min": 30,
+    "excursion_review_min": 10,
+    "max_gap_ms": 90000,
+    "geofence_m": 500,
+    "escrow_amount_cents": 1250000
+  },
+  "rules": [
+    {
+      "id": "excursion-flag",
+      "when": {
+        "all": [
+          {
+            "event": "TEMPERATURE_REPORT"
+          },
+          {
+            "field": "temp_mc",
+            "op": "gt",
+            "value": 8000
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "SET_ASSET_FLAG",
+          "flag": "EXCURSION"
+        }
+      ]
+    },
+    {
+      "id": "auto-quarantine",
+      "when": {
+        "all": [
+          {
+            "event": "SHIPMENT_ARRIVE"
+          },
+          {
+            "field": "excursion_minutes",
+            "op": "gt",
+            "value": 30
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "MOVE_CUSTODY",
+          "to": "did:sc:hkchub.hk"
+        },
+        {
+          "action": "SET_STATUS",
+          "status": "QUARANTINED"
+        },
+        {
+          "action": "EMIT",
+          "event": "QUARANTINE_ORDER",
+          "payload": {
+            "rule_id": "excursion-flag"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-on-clean-delivery",
+      "when": {
+        "all": [
+          {
+            "event": "DELIVERY_CONFIRM"
+          },
+          {
+            "field": "excursion_minutes",
+            "op": "lte",
+            "value": 10
+          },
+          {
+            "field": "data_gaps",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "RELEASE_ESCROW",
+          "to": "did:sc:biogen.hk"
+        }
+      ]
+    },
+    {
+      "id": "recall-freeze",
+      "when": {
+        "event": "RECALL_ORDER"
+      },
+      "then": [
+        {
+          "action": "SET_STATUS",
+          "status": "RECALLED"
+        },
+        {
+          "action": "SET_ASSET_FLAG",
+          "flag": "RECALLED"
+        }
+      ]
+    }
+  ]
+}
