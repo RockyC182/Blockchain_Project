@@ -186,7 +186,7 @@ contract InheritanceSystem is ReentrancyGuard {
         Plan storage plan = plans[msg.sender];
 
         require (amount > 0, "Withdraw value must greater than 0");
-        require (amount < plan.claimableBalance, "Your withdraw exceeds claimable balance!");
+        require (amount <= plan.balance, "Your withdraw exceeds claimable balance!");
 
         uint withdrawAmount = amount;
         plan.balance -= withdrawAmount;
