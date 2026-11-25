@@ -7,6 +7,7 @@ contract InheritanceSystem is ReentrancyGuard {
 
     uint public constant MAX_BENEFICIARIES = 20; //expand array too expensive, we need a limit
     uint public constant TOTAL_SHARES = 10000;
+    uint public constant MAX_INACTIVITY = 365 days;
 
     struct beneficiary {
         address payable wallet;
@@ -66,6 +67,7 @@ contract InheritanceSystem is ReentrancyGuard {
         require (beneWallets.length == beneShares.length, "Array mismatched");
         require (inactivityPeriod >= 1 days, "Inactivity period too short!");
         require (beneWallets.length <= MAX_BENEFICIARIES, "Too many beneficiaries!");
+        require (inactivityPeriod <= MAX_INACTIVITY, "The inactivity period too long!");
 
         uint beneSharesSum = 0;
         for (uint i = 0; i < beneWallets.length; i++) {
@@ -140,6 +142,7 @@ contract InheritanceSystem is ReentrancyGuard {
     function updateInactivityPeriod (uint newInactivityPeriod) 
     external planExisted(msg.sender) inheritanceNotActivated(msg.sender) {
         require (newInactivityPeriod >= 1 days, "New inactivity period too short!");
+        require (newInactivityPeriod <= MAX_INACTIVITY, "New inactivity period too long!");
 
         Plan storage plan = plans[msg.sender];
         uint oldInactivityPeriod = plan.inactivityPeriod;
@@ -151,26 +154,25 @@ contract InheritanceSystem is ReentrancyGuard {
     }
 
 
-    function cancelPlan() external nonReentrant planExisted(msg.sender)
-    inheritanceNotActivated(msg.sender) {
+    function cancelPlan() external nonReentrant planExisted(msg.sender) {
         Plan storage plan = plans[msg.sender];
+        require (!plan.inheritanceActivated || plan.claimedCount == 0, "Claims already started");
+        //The owner can cancel plan if no beneficiary claim their amount 
 
         uint refund = plan.balance;
-        plan.balance = 0;
+        delete plans[msg.sender];
 
         if (refund > 0) {
-        (bool success, ) = payable(msg.sender).call{value: refund}("");
-        require(success, "Refund failed");
+            (bool success, ) = payable(msg.sender).call{value: refund}("");
+            require(success, "Refund failed");
         }
-
-        delete plans[msg.sender];
 
         emit PlanCancelled(msg.sender);
     } 
     // end of updating plan functions
 
 
-    function deposit () external payable planExisted(msg.sender) {
+    function deposit () external payable planExisted(msg.sender) inheritanceNotActivated(msg.sender) {
         Plan storage plan = plans[msg.sender];
 
         require (msg.value > 0, "Deposit must greater than 0");
@@ -214,7 +216,8 @@ contract InheritanceSystem is ReentrancyGuard {
     function activateInheritance (address owner) public planExisted (owner) {
         Plan storage plan = plans[owner];
 
-        require (block.timestamp > plan.lastCheckIn + plan.inactivityPeriod, "Inactivity period haven't passed!");
+        require (plan.balance > 0, "Nothing to inherit!");
+        require (block.timestamp >= plan.lastCheckIn + plan.inactivityPeriod, "Inactivity period haven't passed!");
         require (!plan.inheritanceActivated, "Inheritance already activiated!");
 
         plan.claimableBalance = plan.balance;
@@ -227,8 +230,7 @@ contract InheritanceSystem is ReentrancyGuard {
     function claim (address owner) external planExisted(owner) nonReentrant {
         Plan storage plan = plans[owner];
 
-        require (plan.claimedCount <= plan.beneficiaries.length, "All beneficiaries already claimed their own balance!");
-        require (block.timestamp > plan.lastCheckIn + plan.inactivityPeriod, "Owner is still active, you cannnot claim yet!");
+        require (plan.claimedCount < plan.beneficiaries.length, "All beneficiaries already claimed their own balance!");
         require (plan.inheritanceActivated, "Inheritance still not activiated!");
 
         uint callerShare = 0;
@@ -243,7 +245,12 @@ contract InheritanceSystem is ReentrancyGuard {
 
         require (callerShare > 0, "You are not beneficiary or you have already claimed");
 
-        uint amount = (plan.claimableBalance * callerShare) / 10000;
+        uint amount = (plan.claimableBalance * callerShare) / TOTAL_SHARES;
+
+        if (plan.claimedCount + 1 == plan.beneficiaries.length) {
+            amount = plan.claimableBalance - plan.totalClaimed;
+        } //all decimal gives to the last claimer
+
         plan.balance -= amount;
         plan.totalClaimed += amount;
         plan.claimedCount++;
@@ -259,20 +266,24 @@ contract InheritanceSystem is ReentrancyGuard {
     function isClaimable (address owner) external view planExisted(owner) returns (bool) {
         Plan storage plan = plans[owner];
 
-        return block.timestamp > plan.lastCheckIn + plan.inactivityPeriod;
+        return block.timestamp >= plan.lastCheckIn + plan.inactivityPeriod;
     } //return to frontend, decide the claim button is light or not
 
     
 
     function getClaimStatus (address owner) external view planExisted (owner)
-    returns (bool claimable, bool activated, uint deadline, uint remainingTime) {
+    returns (bool claimed, bool activated, uint deadline, uint remainingTime) {
         Plan storage plan = plans[owner];
+        deadline = plan.lastCheckIn + plan.inactivityPeriod;
 
         for (uint i = 0; i < plan.beneficiaries.length; i++) {
             if (msg.sender == plan.beneficiaries[i].wallet) {
-                return (plan.beneficiaries[i].claimed, plan.inheritanceActivated,
-                plan.lastCheckIn + plan.inactivityPeriod,
-                plan.lastCheckIn + plan.inactivityPeriod - block.timestamp);
+                if (block.timestamp >= deadline) {
+                    remainingTime = 0;
+                } else {
+                    remainingTime = deadline - block.timestamp;
+                }
+                return (plan.beneficiaries[i].claimed, plan.inheritanceActivated, deadline, remainingTime);
             }
         }
 
