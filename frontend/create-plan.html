@@ -1,0 +1,163 @@
+<!-- to tell the browser we want you to draw the page using modern rules
+ otherwise, the page allignment might look strange -->
+<!DOCTYPE html>
+
+<html>
+<head>
+    <!-- say to the browser that, please interpret my characters using the following char set!
+     char set: sth like ASCII, but ASCII only have 128 characters. UTF-8 is for modern, have more -->
+    <meta charset="UTF-8">
+    
+    <!-- the browser needs to know where to get the modules. It dont know where it is by simply reading import in js -->
+    <script type="importmap">
+    {"imports": {"ethers": "https://cdn.jsdelivr.net/npm/ethers@6.17.0/+esm"} }
+    </script>
+
+    <!-- we use js instead of ts. browser cannot read ts, they can only read js converted from ts
+     we specify type as module because only by doing this we can use module (import) in our js (and ofc, our ts)-->
+    <script type="module" src="create-plan.js"></script>
+
+    <!-- title is what will be shown on the browser tab -->
+    <title>Digital Inheritance</title>
+</head>
+
+<body>
+    <h1>Digital Inheritance</h1>
+    
+    <p>
+    <a href="index.html">back</a>
+    </p>
+    
+    <hr>
+
+    <h2>Create Inheritance Plan</h2>
+
+    <!-- Wallet Connection -->
+    <button 
+        type="button" 
+        id="connectWalletButton"
+    >
+    Connect Wallet</button>
+
+    <p id="walletStatus">Wallet not connected</p>
+
+    <hr>
+    
+    <form id="inheritanceForm">
+
+        <!-- Beneficiaries -->
+        <h3>
+            Beneficiaries
+
+            <button
+                type="button"
+                id = "infoBeneficiaries"
+            >
+                i
+            </button>
+        </h3>
+
+        <div id="beneficiaryList">
+            <div class="beneficiaryRow">
+                <label>
+                    Address
+                    <input
+                        name="beneficiaryAddress"
+                        type="text"
+                        placeholder="0x..."
+                        required
+                    >
+                </label>
+
+                <label>
+                    Share %
+                    <input
+                        name="beneficiaryShare"
+                        type="number"
+                        min="0.01"
+                        max="100"
+                        placeholder="67.67"
+                        step="0.01"
+                        required
+                    >
+                </label>
+            </div>
+        </div>
+
+        <button
+            type="button"
+            id="addBeneficiaryButton"
+        >
+            + Add Beneficiary
+        </button>
+
+        <hr>
+
+        <!-- Inactivity Period -->
+        <label for="inactivityPeriodInput">
+            Inactivity Period
+        </label>
+
+        <button
+            type="button"
+            id = "infoInactivityPeriod"
+        >
+            i
+        </button>
+
+        <br>
+        <div>
+            <input
+                id="inactivityPeriodInput"
+                name="inactivityPeriodInput"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="180"
+                required
+            >
+
+            <select
+                id="inactivityUnit"
+                name="inactivityUnit"
+            >
+                <option value="days">Days</option>
+                <option value="months">Months</option>
+                <option value="years">Years</option>
+            </select>
+        </div>
+
+        <hr>
+
+        <!-- Deposit -->
+        <label for="depositInput">
+            Deposit Amount in ETH
+        </label>
+
+        <button
+            type="button"
+            id = "infoDeposit"
+        >
+            i
+        </button>
+
+        <br>
+
+        <input
+            id="depositInput"
+            name="depositInput"
+            type="text"
+            placeholder="6.767676"
+            required
+        >
+
+        <br><br>
+
+        <div id="formStatus"></div>
+
+        <button type="submit">
+            Create Inheritance Plan
+        </button>
+    </form>
+</body>
+</html>

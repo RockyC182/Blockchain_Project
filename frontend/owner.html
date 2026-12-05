@@ -1,0 +1,111 @@
+<!-- to tell the browser we want you to draw the page using modern rules
+ otherwise, the page allignment might look strange -->
+<!DOCTYPE html>
+
+<html>
+<head>
+    <!-- say to the browser that, please interpret my characters using the following char set!
+     char set: sth like ASCII, but ASCII only have 128 characters. UTF-8 is for modern, have more -->
+    <meta charset="UTF-8">
+
+    <!-- the browser needs to know where to get the modules. It does not know where "ethers" is by itself -->
+    <script type="importmap">
+    {"imports": {"ethers": "https://cdn.jsdelivr.net/npm/ethers@6.17.0/+esm"} }
+    </script>
+
+    <!-- we use js instead of ts. browser cannot read ts, they can only read js converted from ts
+     we specify type as module because only by doing this we can use module (import) in our js (and ofc, our ts)-->
+    <script type="module" src="owner.js"></script>
+
+    <!-- title is what will be shown on the browser tab -->
+    <title>Digital Inheritance</title>
+</head>
+
+<body>
+    <h1>Digital Inheritance System</h1>
+        
+    <p>
+    <a href="index.html">back</a>
+    </p>
+
+    <hr>
+
+    <h2>
+        Owner
+    </h2>
+
+    <hr>
+
+    <h3>Connect to MetaMask first:</h3>
+
+    <button 
+        type="button" 
+        id="connectButton"
+    >
+    Connect Wallet</button>
+
+    <p id="walletStatus">Wallet not connected</p>
+
+    <hr>
+
+    <h3>Your Status:</h3>
+    <div id="statusInfo">xxx</div>
+    <button 
+        type="button" 
+        id="reloadButton"
+        disabled = true
+    >
+    Reload Status</button>
+    
+    <hr>
+    <h3>Your action:</h3>
+    <div id="actionArea">
+        <p>There will be corresponding things here once buttons below are clicked</p>
+    </div>
+    <h4>Confirm!</h4>
+    <button 
+        type="button" 
+        id="confirmButton"
+        disabled = true
+    >
+    Confirm Existance</button>
+
+    <h4>Modify your plan:</h4>
+    
+    <button 
+        type="button" 
+        id="addDepositButton"
+        disabled = true
+    >
+    Add deposit</button>
+
+    <button 
+        type="button" 
+        id="withdrawDepositButton"
+        disabled = true
+    >
+    Withdraw deposit</button>
+
+    <button 
+        type="button" 
+        id="changeBeneficiaryButton"
+        disabled = true
+    >
+    Change beneficiary</button>
+
+    <button 
+        type="button" 
+        id="changeInactivityButton"
+        disabled = true
+    >
+    Change inactivity period</button>
+
+    <button 
+        type="button" 
+        id="cancelButton"
+        disabled = true
+    >
+    Cancel your plan</button> 
+
+</body>
+</html>

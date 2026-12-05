@@ -1,0 +1,11 @@
+// this file tells typescript how to compile the code into js.
+{
+    "compilerOptions": {
+        "target": "es2022", // version of js exported
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "resolveJsonModule": true,
+        "strict": true,
+        "skipLibCheck": true
+    }
+}
