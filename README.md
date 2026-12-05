@@ -63,3 +63,6 @@ For Mac: Do not use Safari. If the default browser is Safari, copy the link to G
 4) Click connect wallet from the website
 
 5) In the side screen of MetaMask, click Connect
+
+### AI
+Ai-generated codes have been implemented in the frontend. They have been read, understood and verified.
