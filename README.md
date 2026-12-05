@@ -48,3 +48,18 @@ To connect the frontend to the contract, we imported module `ethers` and followe
 ### Input Validation
 
 To prevent users from sending invalid transactions, which cause revert and waste their money, we validate inputs before submitting the transaction to MetaMask. MetaMask would also validate the transaction itself, but checking one more time in our frontend is more secure and is necessary for the two transactions when creating a plan. Any invalid inputs or errors encountered would be turned into a description on the page.
+
+### Opening the frontend
+
+The website cannot be simply opened by clicking the html because MetaMask dont actually work for local files. Hence, to connect the wallet:
+
+1) Download Live Server extension from Ritwick Dey in VS Code
+
+2) In VS Code, open index.html with Live Server (right-click)
+For Mac: Do not use Safari. If the default browser is Safari, copy the link to Google
+
+3) Open MetaMask from Google extension and unlock
+
+4) Click connect wallet from the website
+
+5) In the side screen of MetaMask, click Connect
